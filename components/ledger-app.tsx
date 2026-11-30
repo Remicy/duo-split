@@ -188,10 +188,10 @@ function LoginCard({
         }
       }}
     >
-      <h1 className="text-3xl font-medium tracking-tight">姊姊和狗的記帳本</h1>
+      <h1 className="text-3xl font-medium tracking-tight">姐姐和狗的記帳本</h1>
       <p className="mt-2 text-sm leading-6 text-muted-foreground">兩個人共用的一本帳。輸入同一個密碼就能看到同一份。</p>
       {notice ? <p className="mt-4 text-sm text-primary">{notice}</p> : null}
-      <input className="sr-only" type="text" name="username" autoComplete="username" value="姊姊和狗的記帳本" readOnly tabIndex={-1} />
+      <input className="sr-only" type="text" name="username" autoComplete="username" value="姐姐和狗的記帳本" readOnly tabIndex={-1} />
       <Label htmlFor="passcode" className="mt-6">共用密碼</Label>
       <Input
         id="passcode"
@@ -241,7 +241,7 @@ function Book({
   return (
     <>
       <header className="flex items-start justify-between gap-3">
-        <h1 className="text-2xl font-medium tracking-tight">姊姊和狗的記帳本</h1>
+        <h1 className="text-2xl font-medium tracking-tight">姐姐和狗的記帳本</h1>
         <div className="flex shrink-0 items-center gap-2">
           <ThemeToggle />
           <Button variant="outline" className="h-10 shrink-0 px-3" onClick={() => setSettingsOpen(true)}>

@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "姊姊和狗的記帳本",
+  title: "姐姐和狗的記帳本",
   description: "姐姐和狗共用的記帳本",
   robots: { index: false, follow: false },
 }
