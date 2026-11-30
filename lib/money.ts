@@ -192,10 +192,6 @@ function rationalToCents(value: Rat): number | "nonpositive" | "huge" {
   return Number(whole)
 }
 
-export function halfCents(cents: number): number {
-  return Math.round(cents / 2)
-}
-
 export function formatAmount(cents: number): string {
   const neg = cents < 0
   const abs = Math.abs(cents)

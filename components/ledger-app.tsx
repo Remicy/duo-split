@@ -17,7 +17,6 @@ import {
   DIRECTION,
   formatAmount,
   formatWhen,
-  halfCents,
   parseAmount,
   summarize,
   type Entry,
@@ -227,7 +226,6 @@ function Book({
   const [amount, setAmount] = useState("")
   const [item, setItem] = useState("")
   const [payer, setPayer] = useState<Payer>("jie")
-  const [halved, setHalved] = useState(false)
   const [error, setError] = useState("")
   const [pending, setPending] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -237,7 +235,6 @@ function Book({
   const amountRef = useRef<HTMLInputElement>(null)
   const totals = summarize(entries)
   const typed = parseAmount(amount)
-  const preview = typed.ok ? (halved ? halfCents(typed.cents) : typed.cents) : null
   const expressionLabel =
     /[+\-*/×÷＋－−＊／]/.test(amount) && typed.ok ? `=${formatAmount(typed.cents)}` : null
 
@@ -269,10 +266,9 @@ function Book({
           }
           setPending(true)
           try {
-            onChange(await callApi({ action: "add", amount, halved, item, payer }))
+            onChange(await callApi({ action: "add", amount, item, payer }))
             setAmount("")
             setItem("")
-            setHalved(false)
             amountRef.current?.focus()
           } catch (caught) {
             setError(caught instanceof Error ? caught.message : "沒有成功")
@@ -283,44 +279,30 @@ function Book({
       >
         <h2 className="text-base font-medium">記一筆</h2>
         <Label htmlFor="amount" className="mt-3">金額</Label>
-        <div className="mt-2 flex gap-2">
-          <div className="relative min-w-0 flex-1">
-            <Input
-              id="amount"
-              ref={amountRef}
-              type="text"
-              inputMode="text"
-              autoComplete="off"
-              autoCapitalize="off"
-              autoCorrect="off"
-              spellCheck={false}
-              value={amount}
-              onChange={(event) => {
-                setAmount(event.currentTarget.value)
-                setError("")
-              }}
-              style={expressionLabel ? { paddingRight: `${expressionLabel.length + 1.25}em` } : undefined}
-              className="h-12 text-base tabular-nums"
-            />
-            {expressionLabel ? (
-              <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted-foreground tabular-nums">
-                {expressionLabel}
-              </span>
-            ) : null}
-          </div>
-          <Button
-            type="button"
-            variant={halved ? "default" : "outline"}
-            aria-pressed={halved}
-            className="h-12 shrink-0 px-4 text-base"
-            onClick={() => setHalved((on) => !on)}
-          >
-            ÷2
-          </Button>
+        <div className="relative mt-2">
+          <Input
+            id="amount"
+            ref={amountRef}
+            type="text"
+            inputMode="text"
+            autoComplete="off"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            value={amount}
+            onChange={(event) => {
+              setAmount(event.currentTarget.value)
+              setError("")
+            }}
+            style={expressionLabel ? { paddingRight: `${expressionLabel.length + 1.25}em` } : undefined}
+            className="h-12 w-full text-base tabular-nums"
+          />
+          {expressionLabel ? (
+            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted-foreground tabular-nums">
+              {expressionLabel}
+            </span>
+          ) : null}
         </div>
-        {halved && preview != null ? (
-          <p className="mt-2 text-sm text-primary">對半，記下 {formatAmount(preview)}</p>
-        ) : null}
         <Label htmlFor="item" className="mt-3">項目名稱</Label>
         <Input
           id="item"

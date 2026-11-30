@@ -3,7 +3,6 @@ import test from "node:test"
 import {
   formatAmount,
   formatWhen,
-  halfCents,
   netLine,
   parseAmount,
   parseAmountToCents,
@@ -16,9 +15,10 @@ test("47.5 這類對半金額可以記", () => {
   assert.equal(formatAmount(cents!), "47.5")
 })
 
-test("95 按 ÷2 記下 47.5", () => {
-  assert.equal(formatAmount(halfCents(parseAmountToCents("95")!)), "47.5")
-  assert.equal(formatAmount(halfCents(parseAmountToCents("47.5")!)), "23.75")
+test("95/2 記下 47.5", () => {
+  assert.equal(parseAmountToCents("95/2"), 4750)
+  assert.equal(formatAmount(parseAmountToCents("95/2")!), "47.5")
+  assert.equal(formatAmount(parseAmountToCents("47.5/2")!), "23.75")
 })
 
 test("兩個 47.5 加起來是 95", () => {
@@ -90,10 +90,9 @@ test("拒絕 0、負數和三位小數", () => {
   assert.equal(parseAmountToCents("1,065"), 106500)
 })
 
-test("金額算式在記下時算出來，÷2 用算出來的值", () => {
+test("金額算式在記下時算出來", () => {
   assert.equal(parseAmountToCents("95+30"), 12500)
   assert.equal(parseAmountToCents("95 + 30"), 12500)
-  assert.equal(formatAmount(halfCents(parseAmountToCents("95+30")!)), "62.5")
   assert.equal(parseAmountToCents("100-40"), 6000)
   assert.equal(parseAmountToCents("10*2.5"), 2500)
   assert.equal(parseAmountToCents("100/4"), 2500)

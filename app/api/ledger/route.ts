@@ -10,7 +10,6 @@ import {
 } from "@/lib/auth"
 import {
   cleanItem,
-  halfCents,
   isPayer,
   parseAmount,
   type Entry,
@@ -124,9 +123,7 @@ export async function POST(request: Request) {
     if (body.action === "add") {
       const parsed = typeof body.amount === "string" ? parseAmount(body.amount) : null
       if (!parsed?.ok) return fail(400, parsed?.error ?? "請填金額")
-      const cents = parsed.cents
-      const amountCents = body.halved === true ? halfCents(cents) : cents
-      if (amountCents <= 0) return fail(400, "對半之後金額太小了")
+      const amountCents = parsed.cents
       const item = cleanItem(body.item)
       if (!item) return fail(400, "請寫項目名稱，40 個字以內")
       if (!isPayer(body.payer)) return fail(400, "請選姐姐給狗，或狗給姐姐")
