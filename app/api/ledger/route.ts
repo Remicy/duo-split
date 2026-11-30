@@ -12,7 +12,7 @@ import {
   cleanItem,
   halfCents,
   isPayer,
-  parseAmountToCents,
+  parseAmount,
   type Entry,
 } from "@/lib/money"
 import { addEntry, deleteEntry, getSnapshot, resetEntries, setPasscodeHash } from "@/lib/store"
@@ -122,8 +122,9 @@ export async function POST(request: Request) {
     }
 
     if (body.action === "add") {
-      const cents = typeof body.amount === "string" ? parseAmountToCents(body.amount) : null
-      if (cents == null) return fail(400, "金額要大於 0，小數最多兩位")
+      const parsed = typeof body.amount === "string" ? parseAmount(body.amount) : null
+      if (!parsed?.ok) return fail(400, parsed?.error ?? "請填金額")
+      const cents = parsed.cents
       const amountCents = body.halved === true ? halfCents(cents) : cents
       if (amountCents <= 0) return fail(400, "對半之後金額太小了")
       const item = cleanItem(body.item)

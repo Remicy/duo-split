@@ -12,12 +12,13 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { ThemeToggle } from "@/components/theme-toggle"
 import {
   DIRECTION,
   formatAmount,
   formatWhen,
   halfCents,
-  parseAmountToCents,
+  parseAmount,
   summarize,
   type Entry,
   type Payer,
@@ -158,6 +159,9 @@ export function LedgerApp() {
 function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 py-5">
+      <div className="mb-3 flex justify-end">
+        <ThemeToggle />
+      </div>
       {children}
     </div>
   )
@@ -192,11 +196,10 @@ function LoginCard({
         }
       }}
     >
-      <p className="text-sm text-muted-foreground">姐姐 · 狗</p>
-      <h1 className="mt-1 text-3xl font-medium tracking-tight">我們的帳</h1>
+      <h1 className="text-3xl font-medium tracking-tight">姊姊和狗的記帳本</h1>
       <p className="mt-2 text-sm leading-6 text-muted-foreground">兩個人共用的一本帳。輸入同一個密碼就能看到同一份。</p>
       {notice ? <p className="mt-4 text-sm text-primary">{notice}</p> : null}
-      <input className="sr-only" type="text" name="username" autoComplete="username" value="我們的帳" readOnly tabIndex={-1} />
+      <input className="sr-only" type="text" name="username" autoComplete="username" value="姊姊和狗的記帳本" readOnly tabIndex={-1} />
       <Label htmlFor="passcode" className="mt-6">共用密碼</Label>
       <Input
         id="passcode"
@@ -240,17 +243,14 @@ function Book({
   const [actionError, setActionError] = useState("")
   const amountRef = useRef<HTMLInputElement>(null)
   const totals = summarize(entries)
-  const typed = parseAmountToCents(amount)
-  const preview = typed == null ? null : halved ? halfCents(typed) : typed
+  const typed = parseAmount(amount)
+  const preview = typed.ok ? (halved ? halfCents(typed.cents) : typed.cents) : null
 
   return (
     <>
       <header className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm text-muted-foreground">姐姐 · 狗</p>
-          <h1 className="text-2xl font-medium tracking-tight">我們的帳</h1>
-        </div>
-        <Button variant="outline" className="h-10 px-3" onClick={() => setSettingsOpen(true)}>
+        <h1 className="text-2xl font-medium tracking-tight">姊姊和狗的記帳本</h1>
+        <Button variant="outline" className="h-10 shrink-0 px-3" onClick={() => setSettingsOpen(true)}>
           設定
         </Button>
       </header>
@@ -260,8 +260,9 @@ function Book({
         onSubmit={async (event) => {
           event.preventDefault()
           setError("")
-          if (preview == null) {
-            setError("金額要大於 0，小數最多兩位")
+          const submitted = parseAmount(amount)
+          if (!submitted.ok) {
+            setError(submitted.error)
             return
           }
           if (!item.trim()) {
@@ -284,15 +285,21 @@ function Book({
       >
         <h2 className="text-base font-medium">記一筆</h2>
         <Label htmlFor="amount" className="mt-3">金額</Label>
-        <div className="mt-2 flex gap-2">
+          <div className="mt-2 flex gap-2">
           <Input
             id="amount"
             ref={amountRef}
-            inputMode="decimal"
+            type="text"
+            inputMode="text"
             autoComplete="off"
-            placeholder="例如 95"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
             value={amount}
-            onChange={(event) => setAmount(event.currentTarget.value)}
+            onChange={(event) => {
+              setAmount(event.currentTarget.value)
+              setError("")
+            }}
             className="h-12 text-base tabular-nums"
           />
           <Button
@@ -312,9 +319,11 @@ function Book({
         <Input
           id="item"
           autoComplete="off"
-          placeholder="例如 午餐"
           value={item}
-          onChange={(event) => setItem(event.currentTarget.value)}
+          onChange={(event) => {
+            setItem(event.currentTarget.value)
+            setError("")
+          }}
           maxLength={40}
           className="mt-2 h-12 text-base"
         />
@@ -470,9 +479,15 @@ function Book({
 
 function TotalSide({ label, cents, tone }: { label: string; cents: number; tone: "jie" | "gou" }) {
   return (
-    <div className={tone === "jie" ? "rounded-2xl bg-[#f8ebe6] px-3 py-3" : "rounded-2xl bg-[#e7f0ea] px-3 py-3"}>
+    <div
+      className={
+        tone === "jie"
+          ? "rounded-2xl bg-[#f8ebe6] px-3 py-3 text-[#3d2a24] dark:bg-[#3f2e29] dark:text-[#f6e8e2]"
+          : "rounded-2xl bg-[#e7f0ea] px-3 py-3 text-[#1e3328] dark:bg-[#24352d] dark:text-[#e5f2ea]"
+      }
+    >
       <p className="text-sm font-medium">{label}</p>
-      <p className="mt-2 text-xs text-muted-foreground">小計</p>
+      <p className="mt-2 text-xs opacity-70">小計</p>
       <p className="mt-0.5 text-2xl font-medium tabular-nums tracking-tight">{formatAmount(cents)}</p>
     </div>
   )
