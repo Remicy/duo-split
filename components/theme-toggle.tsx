@@ -1,6 +1,8 @@
 "use client"
 
 import { useEffect, useSyncExternalStore } from "react"
+import { Sun } from "lucide-react"
+import { Button } from "@/components/ui/button"
 
 const STORAGE_KEY = "duo-split-theme"
 const THEME_EVENT = "duo-split-theme"
@@ -51,14 +53,14 @@ export function ThemeToggle() {
     applyMode(currentMode())
   }, [])
 
-  const dark = mode === "dark"
+  const light = mode === "light"
 
   return (
-    <button
+    <Button
       type="button"
-      role="switch"
-      aria-checked={dark}
-      aria-label="深色模式"
+      variant="outline"
+      aria-label={light ? "淺色模式" : "深色模式"}
+      aria-pressed={light}
       suppressHydrationWarning
       onClick={() => {
         const next: Mode = document.documentElement.classList.contains("dark") ? "light" : "dark"
@@ -66,12 +68,9 @@ export function ThemeToggle() {
         applyMode(next)
         window.dispatchEvent(new Event(THEME_EVENT))
       }}
-      className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border bg-card px-3 text-sm text-foreground"
+      className="h-10 w-10 shrink-0 bg-background p-0 text-foreground hover:bg-muted dark:border-input dark:bg-background dark:hover:bg-muted"
     >
-      深色
-      <span className="relative h-5 w-9 rounded-full bg-muted dark:bg-primary">
-        <span className="absolute top-0.5 left-0.5 size-4 rounded-full bg-background shadow dark:left-4 dark:bg-primary-foreground" />
-      </span>
-    </button>
+      <Sun />
+    </Button>
   )
 }

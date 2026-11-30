@@ -157,14 +157,7 @@ export function LedgerApp() {
 }
 
 function Shell({ children }: { children: ReactNode }) {
-  return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 py-5">
-      <div className="mb-3 flex justify-end">
-        <ThemeToggle />
-      </div>
-      {children}
-    </div>
-  )
+  return <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 py-5">{children}</div>
 }
 
 function LoginCard({
@@ -245,14 +238,19 @@ function Book({
   const totals = summarize(entries)
   const typed = parseAmount(amount)
   const preview = typed.ok ? (halved ? halfCents(typed.cents) : typed.cents) : null
+  const expressionLabel =
+    /[+\-*/×÷＋－−＊／]/.test(amount) && typed.ok ? `=${formatAmount(typed.cents)}` : null
 
   return (
     <>
       <header className="flex items-start justify-between gap-3">
         <h1 className="text-2xl font-medium tracking-tight">姊姊和狗的記帳本</h1>
-        <Button variant="outline" className="h-10 shrink-0 px-3" onClick={() => setSettingsOpen(true)}>
-          設定
-        </Button>
+        <div className="flex shrink-0 items-center gap-2">
+          <ThemeToggle />
+          <Button variant="outline" className="h-10 shrink-0 px-3" onClick={() => setSettingsOpen(true)}>
+            設定
+          </Button>
+        </div>
       </header>
 
       <form
@@ -285,23 +283,31 @@ function Book({
       >
         <h2 className="text-base font-medium">記一筆</h2>
         <Label htmlFor="amount" className="mt-3">金額</Label>
-          <div className="mt-2 flex gap-2">
-          <Input
-            id="amount"
-            ref={amountRef}
-            type="text"
-            inputMode="text"
-            autoComplete="off"
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
-            value={amount}
-            onChange={(event) => {
-              setAmount(event.currentTarget.value)
-              setError("")
-            }}
-            className="h-12 text-base tabular-nums"
-          />
+        <div className="mt-2 flex gap-2">
+          <div className="relative min-w-0 flex-1">
+            <Input
+              id="amount"
+              ref={amountRef}
+              type="text"
+              inputMode="text"
+              autoComplete="off"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              value={amount}
+              onChange={(event) => {
+                setAmount(event.currentTarget.value)
+                setError("")
+              }}
+              style={expressionLabel ? { paddingRight: `${expressionLabel.length + 1.25}em` } : undefined}
+              className="h-12 text-base tabular-nums"
+            />
+            {expressionLabel ? (
+              <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted-foreground tabular-nums">
+                {expressionLabel}
+              </span>
+            ) : null}
+          </div>
           <Button
             type="button"
             variant={halved ? "default" : "outline"}
