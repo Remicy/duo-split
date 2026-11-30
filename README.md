@@ -44,3 +44,7 @@ npm run dev
 6. 密碼一樣先用 `1314`。進去後按「設定」，改成只有你們兩個知道的密碼。改完之後，另一支手機要重打新密碼。
 
 「重置」會清掉所有紀錄，密碼不會被清掉。單筆記錯了，在那一列按「刪除」。
+
+## 圖示
+
+分頁圖示是 [Lucide](https://lucide.dev) 的 `notebook-pen`，授權為 [ISC License](https://github.com/lucide-icons/lucide/blob/main/LICENSE)。筆畫用這個網站的赤陶色 `#ba5a42`。iPhone 主畫面圖示是同一張圖，底色是紙色 `#f6f1e8`。
