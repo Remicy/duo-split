@@ -233,10 +233,29 @@ function Book({
   const [deleteTarget, setDeleteTarget] = useState<Entry | null>(null)
   const [actionError, setActionError] = useState("")
   const amountRef = useRef<HTMLInputElement>(null)
+  const caretRef = useRef<number | null>(null)
   const totals = summarize(entries)
   const typed = parseAmount(amount)
   const expressionLabel =
     /[+\-*/×÷＋－−＊／]/.test(amount) && typed.ok ? `=${formatAmount(typed.cents)}` : null
+
+  useEffect(() => {
+    const caret = caretRef.current
+    if (caret == null) return
+    caretRef.current = null
+    const input = amountRef.current
+    input?.focus()
+    input?.setSelectionRange(caret, caret)
+  }, [amount])
+
+  function insertOperator(symbol: "+" | "-" | "*" | "/") {
+    const input = amountRef.current
+    const start = input?.selectionStart ?? amount.length
+    const end = input?.selectionEnd ?? start
+    caretRef.current = start + 1
+    setAmount(amount.slice(0, start) + symbol + amount.slice(end))
+    setError("")
+  }
 
   return (
     <>
@@ -279,29 +298,54 @@ function Book({
       >
         <h2 className="text-base font-medium">記一筆</h2>
         <Label htmlFor="amount" className="mt-3">金額</Label>
-        <div className="relative mt-2">
-          <Input
-            id="amount"
-            ref={amountRef}
-            type="text"
-            inputMode="text"
-            autoComplete="off"
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
-            value={amount}
-            onChange={(event) => {
-              setAmount(event.currentTarget.value)
-              setError("")
-            }}
-            style={expressionLabel ? { paddingRight: `${expressionLabel.length + 1.25}em` } : undefined}
-            className="h-12 w-full text-base tabular-nums"
-          />
-          {expressionLabel ? (
-            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted-foreground tabular-nums">
-              {expressionLabel}
-            </span>
-          ) : null}
+        <div className="mt-2 flex min-w-0 gap-1.5">
+          <div className="relative min-w-0 flex-1">
+            <Input
+              id="amount"
+              ref={amountRef}
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              value={amount}
+              onChange={(event) => {
+                setAmount(event.currentTarget.value)
+                setError("")
+              }}
+              style={expressionLabel ? { paddingRight: `${expressionLabel.length + 1.25}em` } : undefined}
+              className="h-12 w-full text-base tabular-nums"
+            />
+            {expressionLabel ? (
+              <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted-foreground tabular-nums">
+                {expressionLabel}
+              </span>
+            ) : null}
+          </div>
+          <div className="grid shrink-0 grid-cols-4 gap-1">
+            {(
+              [
+                ["+", "+", "加"],
+                ["−", "-", "減"],
+                ["×", "*", "乘"],
+                ["÷", "/", "除"],
+              ] as const
+            ).map(([label, symbol, name]) => (
+              <Button
+                key={symbol}
+                type="button"
+                variant="outline"
+                aria-label={name}
+                className="h-12 w-9 px-0 text-base"
+                onPointerDown={(event) => event.preventDefault()}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => insertOperator(symbol)}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
         </div>
         <Label htmlFor="item" className="mt-3">項目名稱</Label>
         <Input
